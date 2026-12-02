@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>傳承預留稅源試算</title>
+    <title>遺產稅即時推演與預留稅源評估系統</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
@@ -11,90 +11,114 @@
             height: 100%;
             margin: 0;
             padding: 0;
-            overflow: hidden; /* 徹底鎖定視窗高度，杜絕外部空白延伸 */
+            overflow: hidden;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", sans-serif;
-            background-color: #0b0f19;
+            background-color: #F4EFE6; /* 燕麥奶茶底色 */
+            color: #3D2B1F; /* 深焙咖啡主文字 */
         }
         .mode-btn.active {
-            background-color: #2563eb;
-            color: #ffffff;
+            background-color: #8C6D53; /* 濃拿鐵主色 */
+            color: #FFFFFF;
             font-weight: 700;
-            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
+            box-shadow: 0 2px 6px rgba(140, 109, 83, 0.25);
         }
-        /* 自訂細緻捲軸，讓精算版表單在固定高度內滑順捲動 */
+        /* 奶茶風細緻捲軸 */
         .custom-scroll::-webkit-scrollbar { width: 5px; }
-        .custom-scroll::-webkit-scrollbar-track { background: #0f172a; }
-        .custom-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #475569; }
+        .custom-scroll::-webkit-scrollbar-track { background: #F8F5F0; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #D5C7B6; border-radius: 4px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #B08968; }
+        
+        /* 奶茶色滑桿樣式 */
+        input[type="range"] {
+            accent-color: #8C6D53;
+        }
     </style>
 </head>
-<body class="text-slate-200 flex justify-center items-center p-2 sm:p-4">
+<body class="flex justify-center items-center p-2 sm:p-4">
 
-<div class="w-full max-w-6xl h-[94vh] max-h-[820px] bg-slate-900 border border-slate-800 rounded-xl shadow-2xl overflow-hidden flex flex-col">
+<div class="w-full max-w-6xl h-[94vh] max-h-[820px] bg-[#FDFBF7] border border-[#E2D8CA] rounded-2xl shadow-xl overflow-hidden flex flex-col">
     
-    <!-- 頂部 Header：通用標題 + 雙模式切換 -->
-    <div class="px-5 py-2.5 bg-slate-950 border-b border-slate-800 flex flex-wrap justify-between items-center gap-2 shrink-0">
-        <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
-            <h1 class="text-sm sm:text-base font-bold text-white tracking-wide">遺產稅即時推演與預留稅源評估</h1>
-            <span class="text-[11px] text-slate-400 hidden lg:inline">| 純本地瀏覽器運算・不留存任何個人資料</span>
+    <!-- 頂部 Header：溫潤奶茶質感 -->
+    <div class="px-5 py-3 bg-[#EFE8DC] border-b border-[#DFD4C4] flex flex-wrap justify-between items-center gap-2 shrink-0">
+        <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#8C6D53]"></span>
+            <h1 class="text-sm sm:text-base font-bold text-[#3D2B1F] tracking-wide">遺產稅即時推演與預留稅源評估</h1>
+            <span class="text-[11px] text-[#7A6855] hidden lg:inline">| 純本地瀏覽器運算・不留存任何個人資料</span>
         </div>
         
         <!-- 粗略 vs 仔細 模式切換 -->
-        <div class="flex bg-slate-800/90 p-1 rounded-lg border border-slate-700 text-xs">
+        <div class="flex bg-[#E4DACB] p-1 rounded-lg border border-[#D4C7B4] text-xs">
             <button id="btnRough" onclick="switchMode('rough')" class="mode-btn active px-3.5 py-1 rounded-md transition">
-                粗略盲測版 (隱私區間)
+                粗略盲測版
             </button>
-            <button id="btnDetailed" onclick="switchMode('detailed')" class="mode-btn px-3.5 py-1 rounded-md text-slate-400 hover:text-white transition">
+            <button id="btnDetailed" onclick="switchMode('detailed')" class="mode-btn px-3.5 py-1 rounded-md text-[#6F5E53] hover:text-[#3D2B1F] transition">
                 仔細精算版 (國稅局附表全收錄)
             </button>
         </div>
     </div>
 
-    <!-- 主工作區 (左7 : 右5)，內部獨立捲動 -->
+    <!-- 主工作區 (左7 : 右5) -->
     <div class="grid grid-cols-1 md:grid-cols-12 flex-1 min-h-0 text-xs">
         
-        <!-- 左側輸入區 (7欄，支援內部獨立捲動) -->
-        <div class="md:col-span-7 p-4 overflow-y-auto custom-scroll space-y-3 border-b md:border-b-0 md:border-r border-slate-800">
+        <!-- 左側輸入區 (7欄) -->
+        <div class="md:col-span-7 p-4 overflow-y-auto custom-scroll space-y-3 border-b md:border-b-0 md:border-r border-[#E6DDD1] bg-[#FDFBF7]">
             
             <!-- ========================================== -->
             <!-- 【模式一：粗略盲測版】 -->
             <!-- ========================================== -->
             <div id="panelRough" class="space-y-3">
-                <div class="bg-slate-800/40 p-3 rounded-lg border border-slate-700/60 space-y-2">
-                    <label class="block text-slate-200 font-bold text-xs">1. 概估家族總資產落點（不需填寫精確數字）</label>
-                    <select id="roughAssetRange" class="w-full bg-slate-800 border border-slate-600 rounded-md px-3 py-2 text-white font-bold text-xs outline-none focus:border-blue-500">
-                        <option value="3500">約 3,000 萬 ～ 5,000 萬（雙薪有房・小康傳承）</option>
-                        <option value="7500" selected>約 5,000 萬 ～ 1 億（中小企業主・多筆房產）</option>
-                        <option value="14000">約 1 億 ～ 2 億（高資產・資產配置多元）</option>
-                        <option value="26000">超過 2 億以上（高淨值家族傳承）</option>
-                    </select>
+                <div class="bg-[#F6F1E9] p-3.5 rounded-xl border border-[#E4DACB] space-y-2.5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <label class="block text-[#3D2B1F] font-bold text-xs">1. 概估家族總資產金額</label>
+                            <span class="text-[10px] text-[#7A6855]">可自行輸入估算數字，或點選下方參考量級</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <input type="number" id="roughTotalInput" value="8000" min="0" step="100" class="w-28 bg-white border border-[#C8B8A3] rounded-lg px-3 py-1.5 text-right text-[#3D2B1F] font-black text-sm outline-none focus:border-[#8C6D53] shadow-sm">
+                            <span class="text-[#5C4938] font-bold">萬元</span>
+                        </div>
+                    </div>
+                    <!-- 快速量級標籤 -->
+                    <div class="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-[#E4DACB]">
+                        <span class="text-[10px] text-[#8C7A6B] mr-1">快速帶入：</span>
+                        <button type="button" onclick="setRoughTotal(3000)" class="px-2.5 py-0.5 bg-white hover:bg-[#EBE2D5] text-[#5C4938] rounded-md border border-[#D8CBB8] text-[10px] font-medium transition">3,000 萬</button>
+                        <button type="button" onclick="setRoughTotal(5000)" class="px-2.5 py-0.5 bg-white hover:bg-[#EBE2D5] text-[#5C4938] rounded-md border border-[#D8CBB8] text-[10px] font-medium transition">5,000 萬</button>
+                        <button type="button" onclick="setRoughTotal(8000)" class="px-2.5 py-0.5 bg-white hover:bg-[#EBE2D5] text-[#5C4938] rounded-md border border-[#D8CBB8] text-[10px] font-medium transition">8,000 萬</button>
+                        <button type="button" onclick="setRoughTotal(12000)" class="px-2.5 py-0.5 bg-white hover:bg-[#EBE2D5] text-[#5C4938] rounded-md border border-[#D8CBB8] text-[10px] font-medium transition">1.2 億</button>
+                        <button type="button" onclick="setRoughTotal(20000)" class="px-2.5 py-0.5 bg-white hover:bg-[#EBE2D5] text-[#5C4938] rounded-md border border-[#D8CBB8] text-[10px] font-medium transition">2 億</button>
+                    </div>
                 </div>
 
-                <div class="bg-slate-800/40 p-3 rounded-lg border border-slate-700/60">
-                    <div class="flex justify-between text-[11px] text-slate-200 mb-1.5">
-                        <span class="font-bold">2. 不流動資產佔比（房地產、未上市股等）</span>
-                        <span id="txtRoughIlliquid" class="text-amber-400 font-black">85%</span>
+                <!-- 流動性結構滑桿：開放至 100%（現金可為 0%） -->
+                <div class="bg-[#F6F1E9] p-3.5 rounded-xl border border-[#E4DACB] space-y-2">
+                    <div class="flex justify-between items-center text-[11px]">
+                        <span class="font-bold text-[#3D2B1F]">2. 資產流動性比例配置</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[#9C6644] font-bold">不動產/股權：<span id="txtRoughIlliquid">90%</span></span>
+                            <span class="text-[#C8B8A3]">|</span>
+                            <span class="text-[#588157] font-bold">現金存款：<span id="txtRoughLiquid">10%</span></span>
+                        </div>
                     </div>
-                    <input type="range" id="rngRoughIlliquid" min="40" max="95" value="85" class="w-full h-1.5 bg-slate-700 rounded cursor-pointer accent-blue-500">
-                    <div class="flex justify-between text-[10px] text-slate-500 mt-1">
-                        <span>40% (現金充裕)</span>
-                        <span>70% (多數家庭常態)</span>
-                        <span>95% (幾乎全是不動產)</span>
+                    <input type="range" id="rngRoughIlliquid" min="0" max="100" step="1" value="90" class="w-full h-2 bg-[#DFD4C4] rounded-lg cursor-pointer">
+                    <div class="flex justify-between text-[10px] text-[#8C7A6B]">
+                        <span>0% (全數為現金)</span>
+                        <span>50% (各半)</span>
+                        <span>95% (極低現金)</span>
+                        <span class="text-[#B84A39] font-bold">100% (現金為 0)</span>
                     </div>
                 </div>
 
                 <!-- 粗略版基礎親屬 -->
-                <div class="bg-slate-800/40 p-3 rounded-lg border border-slate-700/60 space-y-2">
-                    <span class="font-bold text-slate-200 block">3. 基礎繼承人狀況</span>
-                    <div class="grid grid-cols-2 gap-2">
-                        <label class="flex items-center gap-2 bg-slate-800 px-2.5 py-2 rounded border border-slate-700 cursor-pointer">
-                            <input type="checkbox" id="roughSpouse" checked class="w-3.5 h-3.5 accent-blue-500">
-                            <span>配偶健在 (扣 553 萬)</span>
+                <div class="bg-[#F6F1E9] p-3.5 rounded-xl border border-[#E4DACB] space-y-2">
+                    <span class="font-bold text-[#3D2B1F] block">3. 基礎繼承人狀況</span>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-lg border border-[#DCD0C0] cursor-pointer shadow-sm">
+                            <input type="checkbox" id="roughSpouse" checked class="w-3.5 h-3.5 accent-[#8C6D53]">
+                            <span class="text-[#3D2B1F] font-medium">配偶健在 (扣 553 萬)</span>
                         </label>
-                        <div class="flex items-center justify-between bg-slate-800 px-2.5 py-2 rounded border border-slate-700">
-                            <span class="text-slate-300">繼承子女數：</span>
-                            <input type="number" id="roughChild" value="2" min="0" max="10" class="w-12 bg-slate-700 rounded text-center text-white font-bold py-0.5">
+                        <div class="flex items-center justify-between bg-white px-3 py-2 rounded-lg border border-[#DCD0C0] shadow-sm">
+                            <span class="text-[#5C4938] font-medium">繼承子女數：</span>
+                            <input type="number" id="roughChild" value="2" min="0" max="10" class="w-12 bg-[#F4EFE6] border border-[#D4C7B4] rounded text-center text-[#3D2B1F] font-bold py-0.5">
                         </div>
                     </div>
                 </div>
@@ -106,207 +130,205 @@
             <div id="panelDetailed" class="hidden space-y-3">
                 
                 <!-- 區塊 A：應計入遺產總額財產（附表一 ～ 附表六） -->
-                <div class="bg-slate-800/40 p-3 rounded-lg border border-slate-700/60 space-y-2.5">
-                    <div class="flex justify-between items-center border-b border-slate-700/80 pb-1.5">
-                        <span class="font-bold text-blue-300 text-xs">一、應稅遺產總額明細（國稅局附表一 ～ 附表六，單位：萬元）</span>
-                        <span id="txtDetailTotalGross" class="text-xs text-white font-black bg-blue-950 px-2 py-0.5 rounded border border-blue-800">總額：8,000 萬</span>
+                <div class="bg-[#F6F1E9] p-3 rounded-xl border border-[#E4DACB] space-y-2.5">
+                    <div class="flex justify-between items-center border-b border-[#E2D8CA] pb-1.5">
+                        <span class="font-bold text-[#6F4E37] text-xs">一、應稅遺產總額明細（國稅局附表一 ～ 附表六，單位：萬元）</span>
+                        <span id="txtDetailTotalGross" class="text-xs text-white font-bold bg-[#8C6D53] px-2.5 py-0.5 rounded-md">總額：8,000 萬</span>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <!-- 附表一 & 二 -->
-                        <div class="bg-slate-900/60 p-2 rounded border border-slate-800">
-                            <label class="block text-[11px] font-bold text-slate-200">【附表一、二】土地與房屋</label>
-                            <span class="block text-[10px] text-slate-400 mb-1">填土地公告現值＋房屋評定現值（非市價）</span>
-                            <input type="number" id="fRealEstate" value="4500" step="100" class="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-white font-bold">
+                        <div class="bg-white p-2.5 rounded-lg border border-[#E2D8CA] shadow-sm">
+                            <label class="block text-[11px] font-bold text-[#3D2B1F]">【附表一、二】土地與房屋</label>
+                            <span class="block text-[10px] text-[#8C7A6B] mb-1">填土地公告現值＋房屋評定現值（非市價）</span>
+                            <input type="number" id="fRealEstate" value="4500" min="0" step="100" class="w-full bg-[#FAF7F2] border border-[#D4C7B4] rounded px-2 py-1 text-[#3D2B1F] font-bold">
                         </div>
 
                         <!-- 附表三（流動現金） -->
-                        <div class="bg-slate-900/60 p-2 rounded border border-blue-900/50">
-                            <label class="block text-[11px] font-bold text-blue-300">【附表三】銀行存款與現金（流動）</label>
-                            <span class="block text-[10px] text-slate-400 mb-1">死亡日活存、定存、外幣存款餘額</span>
-                            <input type="number" id="fCash" value="700" step="50" class="w-full bg-slate-800 border border-blue-600/50 rounded px-2 py-1 text-blue-300 font-bold">
+                        <div class="bg-white p-2.5 rounded-lg border border-[#B08968] shadow-sm">
+                            <label class="block text-[11px] font-bold text-[#8C6D53]">【附表三】銀行存款與現金（流動）</label>
+                            <span class="block text-[10px] text-[#8C7A6B] mb-1">死亡日活存、定存、外幣存款餘額（可為 0）</span>
+                            <input type="number" id="fCash" value="700" min="0" step="50" class="w-full bg-[#FAF7F2] border border-[#B08968] rounded px-2 py-1 text-[#6F4E37] font-bold">
                         </div>
 
                         <!-- 附表三（非流動動產） -->
-                        <div class="bg-slate-900/60 p-2 rounded border border-slate-800">
-                            <label class="block text-[11px] font-bold text-slate-200">【附表三】黃金、珠寶、汽機車與債權</label>
-                            <span class="block text-[10px] text-slate-400 mb-1">死亡日牌價、鑑價現值或應收債權</span>
-                            <input type="number" id="fOtherMovable" value="200" step="50" class="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-white font-bold">
+                        <div class="bg-white p-2.5 rounded-lg border border-[#E2D8CA] shadow-sm">
+                            <label class="block text-[11px] font-bold text-[#3D2B1F]">【附表三】黃金、珠寶、汽機車與債權</label>
+                            <span class="block text-[10px] text-[#8C7A6B] mb-1">死亡日牌價、鑑價現值或應收債權</span>
+                            <input type="number" id="fOtherMovable" value="200" min="0" step="50" class="w-full bg-[#FAF7F2] border border-[#D4C7B4] rounded px-2 py-1 text-[#3D2B1F] font-bold">
                         </div>
 
                         <!-- 附表四（上市櫃有價證券） -->
-                        <div class="bg-slate-900/60 p-2 rounded border border-slate-800">
-                            <label class="block text-[11px] font-bold text-slate-200">【附表四】上市櫃股票、ETF 與基金</label>
-                            <span class="block text-[10px] text-slate-400 mb-1">死亡日收盤價或基金淨值計算</span>
-                            <input type="number" id="fPublicStock" value="1200" step="50" class="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-white font-bold">
+                        <div class="bg-white p-2.5 rounded-lg border border-[#E2D8CA] shadow-sm">
+                            <label class="block text-[11px] font-bold text-[#3D2B1F]">【附表四】上市櫃股票、ETF 與基金</label>
+                            <span class="block text-[10px] text-[#8C7A6B] mb-1">死亡日收盤價或基金淨值計算</span>
+                            <input type="number" id="fPublicStock" value="1200" min="0" step="50" class="w-full bg-[#FAF7F2] border border-[#D4C7B4] rounded px-2 py-1 text-[#3D2B1F] font-bold">
                         </div>
 
                         <!-- 附表四（未上市櫃 & 保單價值） -->
-                        <div class="bg-slate-900/60 p-2 rounded border border-slate-800">
-                            <label class="block text-[11px] font-bold text-slate-200">【附表四】未上市櫃股票 / 他人保單價值</label>
-                            <span class="block text-[10px] text-slate-400 mb-1">公司資產淨值；被繼承人為要保人之保價金</span>
-                            <input type="number" id="fPrivateStock" value="800" step="50" class="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-white font-bold">
+                        <div class="bg-white p-2.5 rounded-lg border border-[#E2D8CA] shadow-sm">
+                            <label class="block text-[11px] font-bold text-[#3D2B1F]">【附表四】未上市櫃股票 / 他人保單價值</label>
+                            <span class="block text-[10px] text-[#8C7A6B] mb-1">公司資產淨值；被繼承人為要保人之保價金</span>
+                            <input type="number" id="fPrivateStock" value="800" min="0" step="50" class="w-full bg-[#FAF7F2] border border-[#D4C7B4] rounded px-2 py-1 text-[#3D2B1F] font-bold">
                         </div>
 
                         <!-- 附表五（有限公司出資額與權利） -->
-                        <div class="bg-slate-900/60 p-2 rounded border border-slate-800">
-                            <label class="block text-[11px] font-bold text-slate-200">【附表五】有限公司出資額 / 權利</label>
-                            <span class="block text-[10px] text-slate-400 mb-1">有限公司資本額（依淨值）、專利商標權</span>
-                            <input type="number" id="fRights" value="400" step="50" class="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-white font-bold">
+                        <div class="bg-white p-2.5 rounded-lg border border-[#E2D8CA] shadow-sm">
+                            <label class="block text-[11px] font-bold text-[#3D2B1F]">【附表五】有限公司出資額 / 權利</label>
+                            <span class="block text-[10px] text-[#8C7A6B] mb-1">有限公司資本額（依淨值）、專利商標權</span>
+                            <input type="number" id="fRights" value="400" min="0" step="50" class="w-full bg-[#FAF7F2] border border-[#D4C7B4] rounded px-2 py-1 text-[#3D2B1F] font-bold">
                         </div>
 
                         <!-- 附表六（死亡前二年內贈與） -->
-                        <div class="sm:col-span-2 bg-amber-950/20 p-2 rounded border border-amber-800/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="sm:col-span-2 bg-[#FBF4E9] p-2.5 rounded-lg border border-[#DFC49B] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div>
-                                <label class="block text-[11px] font-bold text-amber-300">【附表六】死亡前 2 年內贈與特定親屬財產</label>
-                                <span class="block text-[10px] text-amber-200/70">贈與配偶、子女、孫輩、父母、兄弟姊妹等，強制併入遺產（按死亡時價值）</span>
+                                <label class="block text-[11px] font-bold text-[#8B5A2B]">【附表六】死亡前 2 年內贈與特定親屬財產</label>
+                                <span class="block text-[10px] text-[#9C7A54]">贈與配偶、子女、孫輩、父母、兄弟姊妹等，強制併入遺產（按死亡時價值）</span>
                             </div>
                             <div class="flex items-center gap-1 shrink-0">
-                                <input type="number" id="fGift2Yr" value="200" step="50" class="w-24 bg-slate-800 border border-amber-700/60 rounded px-2 py-1 text-right text-amber-300 font-bold">
-                                <span class="text-slate-400">萬元</span>
+                                <input type="number" id="fGift2Yr" value="200" min="0" step="50" class="w-24 bg-white border border-[#D4B483] rounded px-2 py-1 text-right text-[#8B5A2B] font-bold">
+                                <span class="text-[#6F5E53]">萬元</span>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- 區塊 B：附表七（不計入遺產總額之指定受益人壽險） -->
-                <div class="bg-cyan-950/20 p-3 rounded-lg border border-cyan-800/50 space-y-1.5">
+                <div class="bg-[#EEF3EC] p-3 rounded-xl border border-[#C6D5C1] space-y-1.5">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
-                            <label class="block text-[11px] font-bold text-cyan-300">二、【附表七】不計入遺產總額：指定受益人之人壽保險給付</label>
-                            <span class="block text-[10px] text-cyan-200/70">依《遺贈稅法》第16條第9款不計入遺產課稅，且可作為完稅現金來源</span>
+                            <label class="block text-[11px] font-bold text-[#3A5A40]">二、【附表七】不計入遺產總額：指定受益人之人壽保險給付</label>
+                            <span class="block text-[10px] text-[#588157]">依《遺贈稅法》第16條第9款不計入遺產課稅，且可作為完稅現金來源</span>
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
-                            <input type="number" id="fExemptIns" value="0" step="100" class="w-24 bg-slate-800 border border-cyan-600/60 rounded px-2 py-1 text-right text-cyan-300 font-bold">
-                            <span class="text-slate-400">萬元</span>
+                            <input type="number" id="fExemptIns" value="0" min="0" step="100" class="w-24 bg-white border border-[#A3B18A] rounded px-2 py-1 text-right text-[#3A5A40] font-bold">
+                            <span class="text-[#588157]">萬元</span>
                         </div>
                     </div>
                 </div>
 
                 <!-- 區塊 C：附表八（完整親屬扣除額與各項扣除） -->
-                <div class="bg-slate-800/40 p-3 rounded-lg border border-slate-700/60 space-y-2.5">
-                    <div class="flex justify-between items-center border-b border-slate-700/80 pb-1.5">
-                        <span class="font-bold text-emerald-300 text-xs">三、【附表八】扣除額與免稅額明細（基準免稅額 1,333 萬）</span>
-                        <span id="txtDetailTotalDeduct" class="text-xs text-emerald-300 font-bold">總免扣額：2,136 萬</span>
+                <div class="bg-[#F6F1E9] p-3 rounded-xl border border-[#E4DACB] space-y-2.5">
+                    <div class="flex justify-between items-center border-b border-[#E2D8CA] pb-1.5">
+                        <span class="font-bold text-[#3D2B1F] text-xs">三、【附表八】扣除額與免稅額明細（基準免稅額 1,333 萬）</span>
+                        <span id="txtDetailTotalDeduct" class="text-xs text-[#3A5A40] font-bold bg-[#E3ECE0] px-2 py-0.5 rounded">總免扣額：2,136 萬</span>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <!-- 配偶 -->
-                        <label class="flex items-center justify-between bg-slate-900/60 p-2 rounded border border-slate-800 cursor-pointer">
+                        <label class="flex items-center justify-between bg-white p-2 rounded-lg border border-[#E2D8CA] cursor-pointer shadow-sm">
                             <div class="flex items-center gap-2">
-                                <input type="checkbox" id="dSpouse" checked class="w-3.5 h-3.5 accent-emerald-500">
-                                <span class="font-bold text-slate-200">配偶扣除額</span>
+                                <input type="checkbox" id="dSpouse" checked class="w-3.5 h-3.5 accent-[#8C6D53]">
+                                <span class="font-bold text-[#3D2B1F]">配偶扣除額</span>
                             </div>
-                            <span class="text-emerald-400 font-bold">553 萬元</span>
+                            <span class="text-[#588157] font-bold">553 萬元</span>
                         </label>
 
-                        <!-- 喪葬費（固定） -->
-                        <div class="flex items-center justify-between bg-slate-900/60 p-2 rounded border border-slate-800">
-                            <span class="text-slate-300">喪葬費扣除額（定額）</span>
-                            <span class="text-emerald-400 font-bold">138 萬元</span>
+                        <!-- 喪葬費 -->
+                        <div class="flex items-center justify-between bg-white p-2 rounded-lg border border-[#E2D8CA] shadow-sm">
+                            <span class="text-[#5C4938]">喪葬費扣除額（定額）</span>
+                            <span class="text-[#588157] font-bold">138 萬元</span>
                         </div>
 
                         <!-- 成年子女 -->
-                        <div class="flex items-center justify-between bg-slate-900/60 p-2 rounded border border-slate-800">
+                        <div class="flex items-center justify-between bg-white p-2 rounded-lg border border-[#E2D8CA] shadow-sm">
                             <div>
-                                <span class="block text-slate-200 font-bold">成年子女（滿18歲）</span>
-                                <span class="text-[10px] text-slate-400">每人固定扣除 56 萬元</span>
+                                <span class="block text-[#3D2B1F] font-bold">成年子女（滿18歲）</span>
+                                <span class="text-[10px] text-[#8C7A6B]">每人固定扣除 56 萬元</span>
                             </div>
                             <div class="flex items-center gap-1">
-                                <input type="number" id="dAdultChild" value="2" min="0" max="10" class="w-12 bg-slate-800 border border-slate-700 rounded text-center text-white font-bold py-0.5">
-                                <span class="text-slate-400">人</span>
+                                <input type="number" id="dAdultChild" value="2" min="0" max="10" class="w-12 bg-[#FAF7F2] border border-[#D4C7B4] rounded text-center text-[#3D2B1F] font-bold py-0.5">
+                                <span class="text-[#6F5E53]">人</span>
                             </div>
                         </div>
 
                         <!-- 父母 -->
-                        <div class="flex items-center justify-between bg-slate-900/60 p-2 rounded border border-slate-800">
+                        <div class="flex items-center justify-between bg-white p-2 rounded-lg border border-[#E2D8CA] shadow-sm">
                             <div>
-                                <span class="block text-slate-200 font-bold">被繼承人父母健在</span>
-                                <span class="text-[10px] text-slate-400">每人固定扣除 138 萬元</span>
+                                <span class="block text-[#3D2B1F] font-bold">被繼承人父母健在</span>
+                                <span class="text-[10px] text-[#8C7A6B]">每人固定扣除 138 萬元</span>
                             </div>
                             <div class="flex items-center gap-1">
-                                <input type="number" id="dParents" value="0" min="0" max="2" class="w-12 bg-slate-800 border border-slate-700 rounded text-center text-white font-bold py-0.5">
-                                <span class="text-slate-400">人</span>
+                                <input type="number" id="dParents" value="0" min="0" max="2" class="w-12 bg-[#FAF7F2] border border-[#D4C7B4] rounded text-center text-[#3D2B1F] font-bold py-0.5">
+                                <span class="text-[#6F5E53]">人</span>
                             </div>
                         </div>
 
-                        <!-- 未成年子女動態加扣區（跨兩欄） -->
-                        <div class="sm:col-span-2 bg-slate-900/80 p-2 rounded border border-slate-700 space-y-1.5">
+                        <!-- 未成年子女動態加扣區 -->
+                        <div class="sm:col-span-2 bg-white p-2.5 rounded-lg border border-[#D8CBB8] space-y-1.5 shadow-sm">
                             <div class="flex justify-between items-center">
                                 <div>
-                                    <span class="font-bold text-slate-200">未成年子女（未滿18歲）</span>
-                                    <span class="text-[10px] text-slate-400 ml-1">基本 56 萬 ＋ 距滿18歲年數 × 56 萬/年</span>
+                                    <span class="font-bold text-[#3D2B1F]">未成年子女（未滿18歲）</span>
+                                    <span class="text-[10px] text-[#8C7A6B] ml-1">基本 56 萬 ＋ 距滿18歲年數 × 56 萬/年</span>
                                 </div>
-                                <button type="button" onclick="addMinorChild()" class="bg-slate-700 hover:bg-slate-600 text-white px-2 py-0.5 rounded text-[11px] font-bold transition">
+                                <button type="button" onclick="addMinorChild()" class="bg-[#8C6D53] hover:bg-[#755840] text-white px-2.5 py-0.5 rounded text-[11px] font-bold transition">
                                     ＋ 新增未成年子女
                                 </button>
                             </div>
-                            <div id="minorChildrenContainer" class="space-y-1.5">
-                                <!-- 動態生成的未成年子女年齡列 -->
-                            </div>
+                            <div id="minorChildrenContainer" class="space-y-1.5"></div>
                         </div>
 
                         <!-- 重度身心障礙 -->
-                        <div class="flex items-center justify-between bg-slate-900/60 p-2 rounded border border-slate-800">
+                        <div class="flex items-center justify-between bg-white p-2 rounded-lg border border-[#E2D8CA] shadow-sm">
                             <div>
-                                <span class="block text-slate-200 font-bold">重度以上身心障礙</span>
-                                <span class="text-[10px] text-slate-400">配偶/子女/父母每人加扣 693 萬</span>
+                                <span class="block text-[#3D2B1F] font-bold">重度以上身心障礙</span>
+                                <span class="text-[10px] text-[#8C7A6B]">配偶/子女/父母每人加扣 693 萬</span>
                             </div>
                             <div class="flex items-center gap-1">
-                                <input type="number" id="dDisability" value="0" min="0" max="5" class="w-12 bg-slate-800 border border-slate-700 rounded text-center text-white font-bold py-0.5">
-                                <span class="text-slate-400">人</span>
+                                <input type="number" id="dDisability" value="0" min="0" max="5" class="w-12 bg-[#FAF7F2] border border-[#D4C7B4] rounded text-center text-[#3D2B1F] font-bold py-0.5">
+                                <span class="text-[#6F5E53]">人</span>
                             </div>
                         </div>
 
                         <!-- 受扶養兄弟姊妹祖父母 -->
-                        <div class="flex items-center justify-between bg-slate-900/60 p-2 rounded border border-slate-800">
+                        <div class="flex items-center justify-between bg-white p-2 rounded-lg border border-[#E2D8CA] shadow-sm">
                             <div>
-                                <span class="block text-slate-200 font-bold">受扶養兄弟姊妹/祖父母</span>
-                                <span class="text-[10px] text-slate-400">每人扣除 56 萬元（未成年另計）</span>
+                                <span class="block text-[#3D2B1F] font-bold">受扶養兄弟姊妹/祖父母</span>
+                                <span class="text-[10px] text-[#8C7A6B]">每人扣除 56 萬元（未成年另計）</span>
                             </div>
                             <div class="flex items-center gap-1">
-                                <input type="number" id="dDependents" value="0" min="0" max="5" class="w-12 bg-slate-800 border border-slate-700 rounded text-center text-white font-bold py-0.5">
-                                <span class="text-slate-400">人</span>
+                                <input type="number" id="dDependents" value="0" min="0" max="5" class="w-12 bg-[#FAF7F2] border border-[#D4C7B4] rounded text-center text-[#3D2B1F] font-bold py-0.5">
+                                <span class="text-[#6F5E53]">人</span>
                             </div>
                         </div>
 
-                        <!-- 未償債務 / 農地免稅 -->
-                        <div class="flex items-center justify-between bg-slate-900/60 p-2 rounded border border-slate-800">
+                        <!-- 未償債務 -->
+                        <div class="flex items-center justify-between bg-white p-2 rounded-lg border border-[#E2D8CA] shadow-sm">
                             <div>
-                                <span class="block text-slate-200 font-bold">死亡前未償債務 / 稅捐</span>
-                                <span class="text-[10px] text-slate-400">房貸餘額、未繳綜所稅等</span>
+                                <span class="block text-[#3D2B1F] font-bold">死亡前未償債務 / 稅捐</span>
+                                <span class="text-[10px] text-[#8C7A6B]">房貸餘額、未繳綜所稅等</span>
                             </div>
                             <div class="flex items-center gap-1">
-                                <input type="number" id="dDebt" value="0" step="50" class="w-16 bg-slate-800 border border-slate-700 rounded text-right px-1.5 text-white font-bold py-0.5">
-                                <span class="text-slate-400">萬</span>
+                                <input type="number" id="dDebt" value="0" min="0" step="50" class="w-16 bg-[#FAF7F2] border border-[#D4C7B4] rounded text-right px-1.5 text-[#3D2B1F] font-bold py-0.5">
+                                <span class="text-[#6F5E53]">萬</span>
                             </div>
                         </div>
 
-                        <!-- 農地 / 公設地扣除 -->
-                        <div class="flex items-center justify-between bg-slate-900/60 p-2 rounded border border-slate-800">
+                        <!-- 農地扣除 -->
+                        <div class="flex items-center justify-between bg-white p-2 rounded-lg border border-[#E2D8CA] shadow-sm">
                             <div>
-                                <span class="block text-slate-200 font-bold">作農業使用之農地扣除</span>
-                                <span class="text-[10px] text-slate-400">須具農用證明且列管5年</span>
+                                <span class="block text-[#3D2B1F] font-bold">作農業使用之農地扣除</span>
+                                <span class="text-[10px] text-[#8C7A6B]">須具農用證明且列管5年</span>
                             </div>
                             <div class="flex items-center gap-1">
-                                <input type="number" id="dFarmLand" value="0" step="100" class="w-16 bg-slate-800 border border-slate-700 rounded text-right px-1.5 text-white font-bold py-0.5">
-                                <span class="text-slate-400">萬</span>
+                                <input type="number" id="dFarmLand" value="0" min="0" step="100" class="w-16 bg-[#FAF7F2] border border-[#D4C7B4] rounded text-right px-1.5 text-[#3D2B1F] font-bold py-0.5">
+                                <span class="text-[#6F5E53]">萬</span>
                             </div>
                         </div>
 
-                        <!-- 配偶剩餘財產差額分配請求權（民法第1030-1條） -->
-                        <div class="sm:col-span-2 bg-amber-950/20 border border-amber-800/40 p-2 rounded space-y-1">
+                        <!-- 配偶剩餘財產差額分配請求權 -->
+                        <div class="sm:col-span-2 bg-[#FBF4E9] border border-[#DFC49B] p-2.5 rounded-lg space-y-1">
                             <label class="flex items-center justify-between cursor-pointer">
-                                <span class="font-bold text-amber-200 flex items-center gap-1.5">
-                                    <input type="checkbox" id="dUseClaim" class="w-3.5 h-3.5 accent-amber-500" onchange="toggleClaim()">
+                                <span class="font-bold text-[#8B5A2B] flex items-center gap-1.5">
+                                    <input type="checkbox" id="dUseClaim" class="w-3.5 h-3.5 accent-[#8C6D53]" onchange="toggleClaim()">
                                     <span>配偶剩餘財產差額分配請求權（民法第 1030-1 條）</span>
                                 </span>
-                                <span class="text-[10px] text-amber-400">合法大額節稅核心</span>
+                                <span class="text-[10px] text-[#9C6644] font-bold">合法大額節稅核心</span>
                             </label>
-                            <div id="boxClaimInput" class="hidden pl-5 pt-1 flex items-center justify-between text-amber-300">
+                            <div id="boxClaimInput" class="hidden pl-5 pt-1 flex items-center justify-between text-[#6F4E37]">
                                 <span class="text-[10px]">婚後有償取得財產差額之半數扣除額：</span>
                                 <div class="flex items-center gap-1">
-                                    <input type="number" id="dClaimAmount" value="1500" step="100" class="w-24 bg-slate-800 border border-amber-700 rounded px-2 py-0.5 text-right font-bold text-white">
+                                    <input type="number" id="dClaimAmount" value="1500" min="0" step="100" class="w-24 bg-white border border-[#D4B483] rounded px-2 py-0.5 text-right font-bold text-[#3D2B1F]">
                                     <span>萬元</span>
                                 </div>
                             </div>
@@ -316,82 +338,82 @@
             </div>
 
             <!-- 通用預留稅源年齡槓桿設定 -->
-            <div class="bg-slate-800/60 border border-slate-700 p-2.5 rounded-lg flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <div class="bg-[#EFE8DC] border border-[#DCD0C0] p-2.5 rounded-xl flex flex-wrap items-center justify-between gap-2 text-[11px]">
                 <div class="flex items-center gap-1.5">
-                    <span class="text-cyan-400 font-bold">🛡️ 預留稅源規劃年齡：</span>
-                    <input type="number" id="insAge" value="55" min="30" max="80" class="w-12 bg-slate-900 border border-slate-600 rounded text-center text-cyan-300 font-bold py-0.5">
-                    <span class="text-slate-400">歲</span>
+                    <span class="text-[#6F4E37] font-bold">🛡️ 預留稅源規劃年齡：</span>
+                    <input type="number" id="insAge" value="55" min="30" max="80" class="w-12 bg-white border border-[#C8B8A3] rounded text-center text-[#3D2B1F] font-bold py-0.5">
+                    <span class="text-[#5C4938]">歲</span>
                 </div>
-                <div class="text-slate-400">
-                    對應終身壽險參考槓桿：<span id="txtLeverage" class="font-bold text-cyan-300">約 1.7 倍</span>
+                <div class="text-[#5C4938]">
+                    對應終身壽險參考槓桿：<span id="txtLeverage" class="font-bold text-[#8C6D53]">約 1.7 倍</span>
                 </div>
             </div>
 
         </div>
 
-        <!-- 右側：診斷看板、對比表與固定圖表 (5欄，無捲軸固定呈現) -->
-        <div class="md:col-span-5 p-4 bg-slate-950/40 flex flex-col justify-between space-y-2.5 overflow-y-auto custom-scroll">
+        <!-- 右側：診斷看板、對比表與固定圖表 (5欄) -->
+        <div class="md:col-span-5 p-4 bg-[#F5EFE6] flex flex-col justify-between space-y-2.5 overflow-y-auto custom-scroll">
             
             <!-- 數據總覽 -->
-            <div class="grid grid-cols-2 gap-2 text-center">
-                <div class="bg-slate-800/80 p-2 rounded border border-slate-700">
-                    <span class="text-slate-400 text-[10px] block">預估應納遺產稅額</span>
-                    <span id="valTax" class="text-lg font-black text-white">0 萬</span>
-                    <span id="valRate" class="text-[10px] text-slate-400 block">課稅淨額: 0 萬 (10%)</span>
+            <div class="grid grid-cols-2 gap-2.5 text-center">
+                <div class="bg-white p-2.5 rounded-xl border border-[#E2D8CA] shadow-sm">
+                    <span class="text-[#7A6855] text-[10px] block font-medium">預估應納遺產稅額</span>
+                    <span id="valTax" class="text-lg font-black text-[#3D2B1F]">0 萬</span>
+                    <span id="valRate" class="text-[10px] text-[#8C7A6B] block">課稅淨額: 0 萬 (10%)</span>
                 </div>
-                <div class="bg-slate-800/80 p-2 rounded border border-slate-700">
-                    <span class="text-slate-400 text-[10px] block">帳上可用現金＋免稅保單</span>
-                    <span id="valCash" class="text-lg font-bold text-blue-400">0 萬</span>
-                    <span id="valCashSub" class="text-[10px] text-slate-400 block">銀行帳戶未完稅前遭凍結</span>
+                <div class="bg-white p-2.5 rounded-xl border border-[#E2D8CA] shadow-sm">
+                    <span class="text-[#7A6855] text-[10px] block font-medium">帳上可用現金＋免稅保單</span>
+                    <span id="valCash" class="text-lg font-bold text-[#8C6D53]">0 萬</span>
+                    <span id="valCashSub" class="text-[10px] text-[#8C7A6B] block">銀行帳戶未完稅前遭凍結</span>
                 </div>
             </div>
 
             <!-- 現金缺口警告框 -->
-            <div id="boxGap" class="p-2.5 rounded border text-xs">
+            <div id="boxGap" class="p-3 rounded-xl border text-xs shadow-sm">
                 <div class="flex justify-between items-center">
                     <span class="font-bold" id="lblGapTitle">繼承人自籌繳稅現金缺口</span>
-                    <span id="badgeGap" class="px-1.5 py-0.2 rounded text-[10px] font-bold">存在缺口</span>
+                    <span id="badgeGap" class="px-2 py-0.5 rounded-full text-[10px] font-bold">存在缺口</span>
                 </div>
                 <div id="valGap" class="text-xl font-black mt-0.5">- 0 萬元</div>
-                <p id="txtGapDesc" class="text-[10px] opacity-85 mt-0.5 leading-snug">
+                <p id="txtGapDesc" class="text-[10px] opacity-90 mt-1 leading-snug">
                     國稅局規定核發稅單後 2 個月內須完稅，未完稅前所有房產與存款不得過戶移轉。
                 </p>
             </div>
 
             <!-- 籌稅方式對比卡片 -->
-            <div class="bg-slate-800/50 rounded-lg p-2 border border-slate-700/60 space-y-1 text-[11px]">
-                <div class="text-[10px] font-bold text-slate-400 flex justify-between">
+            <div class="bg-white rounded-xl p-2.5 border border-[#E2D8CA] shadow-sm space-y-1.5 text-[11px]">
+                <div class="text-[10px] font-bold text-[#7A6855] flex justify-between">
                     <span>繳稅資金來源比較</span>
-                    <span class="text-cyan-400">如何化解現金缺口？</span>
+                    <span class="text-[#8C6D53]">如何化解現金缺口？</span>
                 </div>
-                <div class="grid grid-cols-2 gap-1.5">
-                    <div class="bg-rose-950/20 border border-rose-900/40 p-1.5 rounded">
-                        <div class="font-bold text-rose-300">未規劃 (自籌/變賣)</div>
-                        <div class="text-[10px] text-slate-400 mt-0.5 space-y-0.5">
-                            <div>• 需自籌：<span id="planANeed" class="font-bold text-rose-400">0 萬</span></div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="bg-[#FDF4F2] border border-[#EBCBC4] p-2 rounded-lg">
+                        <div class="font-bold text-[#A63A2B]">未規劃 (自籌/變賣)</div>
+                        <div class="text-[10px] text-[#6F5E53] mt-1 space-y-0.5">
+                            <div>• 需自籌：<span id="planANeed" class="font-bold text-[#B84A39]">0 萬</span></div>
                             <div>• 實物抵繳折損 4～6 成</div>
                         </div>
                     </div>
-                    <div class="bg-cyan-950/30 border border-cyan-800/50 p-1.5 rounded">
-                        <div class="font-bold text-cyan-300">人壽保險預留稅源</div>
-                        <div class="text-[10px] text-slate-300 mt-0.5 space-y-0.5">
-                            <div>• 預估成本：<span id="planBCost" class="font-bold text-cyan-400">約 0 萬</span></div>
+                    <div class="bg-[#F2F6F1] border border-[#CBDAC7] p-2 rounded-lg">
+                        <div class="font-bold text-[#3A5A40]">人壽保險預留稅源</div>
+                        <div class="text-[10px] text-[#4A5D4E] mt-1 space-y-0.5">
+                            <div>• 預估成本：<span id="planBCost" class="font-bold text-[#3A5A40]">約 0 萬</span></div>
                             <div>• 免凍結直撥受益人</div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- 圖表區：絕對鎖定高度 135px，杜絕往下延伸空白 -->
-            <div class="bg-slate-800/40 p-2 rounded border border-slate-700/60 flex flex-col items-center">
+            <!-- 圖表區：絕對鎖定高度 135px -->
+            <div class="bg-white p-2 rounded-xl border border-[#E2D8CA] shadow-sm flex flex-col items-center">
                 <div style="position: relative; height: 135px; width: 100%; max-width: 260px; overflow: hidden;">
                     <canvas id="balanceChart"></canvas>
                 </div>
             </div>
 
             <!-- 法規備忘 -->
-            <div class="text-[10px] text-slate-400 bg-slate-900 p-1.5 rounded border border-slate-800 flex items-start gap-1">
-                <span class="text-amber-400 shrink-0">💡</span>
+            <div class="text-[10px] text-[#6F5E53] bg-[#EFE8DC] p-2 rounded-xl border border-[#DFD4C4] flex items-start gap-1.5">
+                <span class="text-[#8C6D53] shrink-0 font-bold">💡</span>
                 <span>依《遺贈稅法》第16條及《保險法》第112條，指定受益人之人壽身故保險金不計入遺產總額；每一申報戶死亡給付免稅額最高為 3,740 萬元。</span>
             </div>
 
@@ -402,12 +424,21 @@
 <script>
 let currentMode = 'rough';
 let chartInstance = null;
-let minorChildrenAges = []; // 存放未成年子女實際年齡
+let minorChildrenAges = [];
+
+function setRoughTotal(amount) {
+    document.getElementById('roughTotalInput').value = amount;
+    calculateAll();
+}
 
 function switchMode(mode) {
     currentMode = mode;
-    document.getElementById('btnRough').className = mode === 'rough' ? 'mode-btn active px-3.5 py-1 rounded-md transition' : 'mode-btn px-3.5 py-1 rounded-md text-slate-400 hover:text-white transition';
-    document.getElementById('btnDetailed').className = mode === 'detailed' ? 'mode-btn active px-3.5 py-1 rounded-md transition' : 'mode-btn px-3.5 py-1 rounded-md text-slate-400 hover:text-white transition';
+    document.getElementById('btnRough').className = mode === 'rough' 
+        ? 'mode-btn active px-3.5 py-1 rounded-md transition' 
+        : 'mode-btn px-3.5 py-1 rounded-md text-[#6F5E53] hover:text-[#3D2B1F] transition';
+    document.getElementById('btnDetailed').className = mode === 'detailed' 
+        ? 'mode-btn active px-3.5 py-1 rounded-md transition' 
+        : 'mode-btn px-3.5 py-1 rounded-md text-[#6F5E53] hover:text-[#3D2B1F] transition';
     
     document.getElementById('panelRough').classList.toggle('hidden', mode !== 'rough');
     document.getElementById('panelDetailed').classList.toggle('hidden', mode !== 'detailed');
@@ -420,7 +451,6 @@ function toggleClaim() {
     calculateAll();
 }
 
-// 動態新增未成年子女（自動計算距滿18歲年數加扣）
 function addMinorChild(defaultAge = 10) {
     minorChildrenAges.push(defaultAge);
     renderMinorChildren();
@@ -446,22 +476,22 @@ function updateMinorChildAge(index, val) {
 function renderMinorChildren() {
     const container = document.getElementById('minorChildrenContainer');
     if (minorChildrenAges.length === 0) {
-        container.innerHTML = `<div class="text-[10px] text-slate-500 italic">目前無未成年子女（若有未滿18歲子女，點擊右上方按鈕新增以計算加扣額）</div>`;
+        container.innerHTML = `<div class="text-[10px] text-[#8C7A6B] italic">目前無未成年子女（若有未滿18歲子女，點擊右上方按鈕新增以計算加扣額）</div>`;
         return;
     }
     container.innerHTML = minorChildrenAges.map((age, idx) => {
         const yearsTo18 = Math.max(0, 18 - age);
         const deduct = 56 + (yearsTo18 * 56);
         return `
-            <div class="flex items-center justify-between bg-slate-800 px-2 py-1 rounded border border-slate-700 text-[11px]">
+            <div class="flex items-center justify-between bg-[#FAF7F2] px-2.5 py-1.5 rounded-lg border border-[#DFD4C4] text-[11px]">
                 <div class="flex items-center gap-1.5">
-                    <span class="text-slate-300">第 ${idx + 1} 位未成年子女：</span>
-                    <input type="number" min="0" max="17" value="${age}" onchange="updateMinorChildAge(${idx}, this.value)" class="w-11 bg-slate-700 rounded text-center text-white font-bold py-0.5">
-                    <span class="text-slate-400">歲 (距滿18歲差 ${yearsTo18} 年)</span>
+                    <span class="text-[#3D2B1F] font-medium">第 ${idx + 1} 位未成年子女：</span>
+                    <input type="number" min="0" max="17" value="${age}" onchange="updateMinorChildAge(${idx}, this.value)" class="w-11 bg-white border border-[#C8B8A3] rounded text-center text-[#3D2B1F] font-bold py-0.5">
+                    <span class="text-[#7A6855]">歲 (距滿18歲差 ${yearsTo18} 年)</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="text-emerald-400 font-bold">可扣 ${deduct.toLocaleString()} 萬</span>
-                    <button type="button" onclick="removeMinorChild(${idx})" class="text-rose-400 hover:text-rose-300 font-bold px-1">✕</button>
+                    <span class="text-[#3A5A40] font-bold">可扣 ${deduct.toLocaleString()} 萬</span>
+                    <button type="button" onclick="removeMinorChild(${idx})" class="text-[#B84A39] hover:text-[#8C3224] font-bold px-1">✕</button>
                 </div>
             </div>
         `;
@@ -480,22 +510,25 @@ function getInsuranceLeverage(age) {
 }
 
 function calculateAll() {
-    let grossEstate = 0;   // 應計入遺產總額
-    let liquidCash = 0;    // 帳上活定存現金
-    let exemptIns = 0;     // 附表七不計入遺產之指定受益人壽險
-    let totalDeductions = 1333 + 138; // 基本免稅額 1,333 萬 + 喪葬費 138 萬
+    let grossEstate = 0;
+    let liquidCash = 0;
+    let exemptIns = 0;
+    let totalDeductions = 1333 + 138;
 
     if (currentMode === 'rough') {
-        grossEstate = parseFloat(document.getElementById('roughAssetRange').value) || 0;
-        const illiquidPct = parseFloat(document.getElementById('rngRoughIlliquid').value) || 0;
+        grossEstate = Math.max(0, parseFloat(document.getElementById('roughTotalInput').value) || 0);
+        const illiquidPct = parseFloat(document.getElementById('rngRoughIlliquid').value);
+        const liquidPct = 100 - illiquidPct;
+        
         document.getElementById('txtRoughIlliquid').textContent = illiquidPct + '%';
-        liquidCash = grossEstate * ((100 - illiquidPct) / 100);
+        document.getElementById('txtRoughLiquid').textContent = liquidPct + '%';
+        
+        liquidCash = grossEstate * (liquidPct / 100);
 
         if (document.getElementById('roughSpouse').checked) totalDeductions += 553;
         totalDeductions += (parseInt(document.getElementById('roughChild').value) || 0) * 56;
 
     } else {
-        // 附表一至附表六加總
         const re = parseFloat(document.getElementById('fRealEstate').value) || 0;
         const cash = parseFloat(document.getElementById('fCash').value) || 0;
         const movable = parseFloat(document.getElementById('fOtherMovable').value) || 0;
@@ -508,10 +541,8 @@ function calculateAll() {
         liquidCash = cash;
         document.getElementById('txtDetailTotalGross').textContent = `總額：${grossEstate.toLocaleString()} 萬`;
 
-        // 附表七（不計入遺產總額之指定受益人壽險）
         exemptIns = parseFloat(document.getElementById('fExemptIns').value) || 0;
 
-        // 附表八（完整扣除額）
         if (document.getElementById('dSpouse').checked) totalDeductions += 553;
         totalDeductions += (parseInt(document.getElementById('dAdultChild').value) || 0) * 56;
         totalDeductions += (parseInt(document.getElementById('dParents').value) || 0) * 138;
@@ -520,13 +551,11 @@ function calculateAll() {
         totalDeductions += parseFloat(document.getElementById('dDebt').value) || 0;
         totalDeductions += parseFloat(document.getElementById('dFarmLand').value) || 0;
 
-        // 未成年子女扣除額（基本56萬 + 距18歲年數*56萬）
         minorChildrenAges.forEach(age => {
             const yearsTo18 = Math.max(0, 18 - age);
             totalDeductions += 56 + (yearsTo18 * 56);
         });
 
-        // 配偶剩餘財產差額分配請求權
         if (document.getElementById('dUseClaim').checked) {
             totalDeductions += parseFloat(document.getElementById('dClaimAmount').value) || 0;
         }
@@ -536,7 +565,6 @@ function calculateAll() {
 
     const netEstate = Math.max(0, grossEstate - totalDeductions);
 
-    // 三級稅率試算（2026現行標準：5000萬以下10%、5000萬~1億15%累進差額250萬、1億以上20%累進差額750萬）
     let tax = 0;
     let rateStr = "免稅";
     if (netEstate > 0 && netEstate <= 5000) {
@@ -555,38 +583,36 @@ function calculateAll() {
     const totalAvailableForTax = liquidCash + exemptIns;
     const gap = tax > totalAvailableForTax ? tax - totalAvailableForTax : 0;
 
-    // 年齡槓桿更新
     const age = parseInt(document.getElementById('insAge').value) || 55;
     const leverage = getInsuranceLeverage(age);
     document.getElementById('txtLeverage').textContent = `約 ${leverage.toFixed(1)} 倍`;
 
-    // 更新右側數據
     document.getElementById('valTax').textContent = tax.toLocaleString() + " 萬";
     document.getElementById('valRate').textContent = `課稅淨額: ${Math.round(netEstate).toLocaleString()} 萬 (${rateStr})`;
     document.getElementById('valCash').textContent = totalAvailableForTax.toLocaleString() + " 萬";
     document.getElementById('valCashSub').textContent = exemptIns > 0 
         ? `活存 ${liquidCash.toLocaleString()}萬 + 免稅保單 ${exemptIns.toLocaleString()}萬`
-        : `未完稅前銀行帳戶遭凍結`;
+        : (liquidCash === 0 ? `帳上無現金，全數為非流動資產` : `未完稅前銀行帳戶遭凍結`);
 
     const boxGap = document.getElementById('boxGap');
     const badgeGap = document.getElementById('badgeGap');
     const valGap = document.getElementById('valGap');
 
     if (gap > 0) {
-        boxGap.className = "p-2.5 rounded border bg-rose-950/40 border-rose-800 text-rose-200 text-xs";
-        badgeGap.className = "px-1.5 py-0.2 rounded text-[10px] font-bold bg-rose-900 text-rose-100";
+        boxGap.className = "p-3 rounded-xl border bg-[#FDF4F2] border-[#E6B8AF] text-[#6E261B] text-xs shadow-sm";
+        badgeGap.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#B84A39] text-white";
         badgeGap.textContent = "存在缺口";
-        valGap.className = "text-xl font-black text-rose-400 mt-0.5";
+        valGap.className = "text-xl font-black text-[#B84A39] mt-0.5";
         valGap.textContent = "- " + gap.toLocaleString() + " 萬元";
 
         document.getElementById('planANeed').textContent = `${gap.toLocaleString()} 萬`;
         const insCost = Math.round(gap / leverage);
         document.getElementById('planBCost').textContent = `約 ${insCost.toLocaleString()} 萬`;
     } else {
-        boxGap.className = "p-2.5 rounded border bg-emerald-950/40 border-emerald-800 text-emerald-200 text-xs";
-        badgeGap.className = "px-1.5 py-0.2 rounded text-[10px] font-bold bg-emerald-900 text-emerald-100";
+        boxGap.className = "p-3 rounded-xl border bg-[#F2F6F1] border-[#B7CEB2] text-[#28422D] text-xs shadow-sm";
+        badgeGap.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#588157] text-white";
         badgeGap.textContent = "安全";
-        valGap.className = "text-xl font-black text-emerald-400 mt-0.5";
+        valGap.className = "text-xl font-black text-[#3A5A40] mt-0.5";
         valGap.textContent = "繳稅資金充足";
 
         document.getElementById('planANeed').textContent = "0 萬";
@@ -602,12 +628,13 @@ function renderChart(illiquid, cash, exemptIns, gap) {
 
     const labels = ['非流動遺產', '帳上存款', '免稅保單給付'];
     const data = [illiquid, cash, exemptIns];
-    const colors = ['#475569', '#3b82f6', '#06b6d4'];
+    // 奶茶質感色系：可可棕、焦糖拿鐵、鼠尾草綠
+    const colors = ['#A68A64', '#D4A373', '#588157'];
 
     if (gap > 0) {
         labels.push('自籌稅源缺口');
         data.push(gap);
-        colors.push('#f43f5e');
+        colors.push('#B84A39'); // 溫潤磚紅
     }
 
     chartInstance = new Chart(ctx, {
@@ -617,7 +644,8 @@ function renderChart(illiquid, cash, exemptIns, gap) {
             datasets: [{
                 data: data,
                 backgroundColor: colors,
-                borderWidth: 0
+                borderWidth: 2,
+                borderColor: '#FFFFFF'
             }]
         },
         options: {
@@ -627,7 +655,7 @@ function renderChart(illiquid, cash, exemptIns, gap) {
             plugins: {
                 legend: { 
                     position: 'right', 
-                    labels: { boxWidth: 8, color: '#94a3b8', font: { size: 9 }, padding: 6 } 
+                    labels: { boxWidth: 10, color: '#5C4938', font: { size: 10, weight: 'bold' }, padding: 8 } 
                 },
                 tooltip: {
                     callbacks: {
@@ -639,7 +667,6 @@ function renderChart(illiquid, cash, exemptIns, gap) {
     });
 }
 
-// 監聽所有輸入與下拉選單
 document.addEventListener('input', (e) => {
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') {
         calculateAll();
@@ -650,80 +677,6 @@ window.onload = () => {
     renderMinorChildren();
     calculateAll();
 };
-</script>
-<!-- 理財工具智慧同步備援＋每次強制驗證版 Firebase 通行碼鎖（一整包貼在 </body> 正上方） -->
-<div id="fb-lock-overlay" style="position:fixed !important;inset:0 !important;background:#F7F3EE !important;z-index:2147483647 !important;display:flex !important;align-items:center;justify-content:center;padding:20px;font-family:-apple-system,BlinkMacSystemFont,'Noto Sans TC',sans-serif;">
-  <div style="background:#FFF;border:1px solid #E2D6C8;border-radius:16px;padding:30px 24px;width:100%;max-width:360px;text-align:center;box-shadow:0 8px 25px rgba(62,51,42,0.08);">
-    <h2 style="margin:0 0 8px;color:#3E332A;font-size:1.25rem;">理財規劃工具驗證</h2>
-    <p style="margin:0 0 18px;color:#7D6E63;font-size:0.88rem;">請輸入專屬通行碼以開啟工具</p>
-    <input type="password" id="fb-pass-input" placeholder="請輸入通行碼" style="width:100%;padding:12px;border:1px solid #E2D6C8;border-radius:8px;font-size:1rem;text-align:center;letter-spacing:2px;margin-bottom:12px;box-sizing:border-box;outline:none;" onkeyup="if(event.key==='Enter') window.verifyFbPass()">
-    <div id="fb-pass-err" style="color:#B85D5D;font-size:0.82rem;margin-bottom:10px;display:none;">通行碼錯誤，請重新確認</div>
-    <button onclick="window.verifyFbPass()" style="width:100%;padding:12px;background:#8C6D53;color:#FFF;border:none;border-radius:8px;font-size:1rem;font-weight:600;cursor:pointer;">確認進入</button>
-  </div>
-</div>
-
-<script type="module">
-  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-  const fbConfig = {
-    apiKey: "AIzaSyC9h2yeUnVWmtWWC45jlmDClE1THX3kHhQ",
-    authDomain: "financial-retirement-inherit.firebaseapp.com",
-    projectId: "financial-retirement-inherit",
-    storageBucket: "financial-retirement-inherit.firebasestorage.app",
-    messagingSenderId: "223910755502",
-    appId: "1:223910755502:web:f6c5e4a1bb54ee3e45813f",
-    measurementId: "G-0BN6752G91"
-  };
-
-  // 僅在「全新手機從未連過網」且「當下又剛好斷網」時的初始預設碼
-  const INITIAL_DEFAULT_PASS = "1234";
-  const BACKUP_KEY = "finance_synced_backup_pass";
-
-  const app = getApps().length ? getApps()[0] : initializeApp(fbConfig);
-  const db = getFirestore(app);
-  const passDocRef = doc(db, "site_passwords", "global");
-
-  window.verifyFbPass = async () => {
-    const errEl = document.getElementById("fb-pass-err");
-    const inputPass = document.getElementById("fb-pass-input").value.trim();
-    errEl.style.display = "none";
-
-    if (!inputPass) {
-      errEl.textContent = "請先輸入通行碼";
-      errEl.style.display = "block";
-      return;
-    }
-
-    // 優先讀取手機先前同步過來的最新雲端密碼作為斷網備援
-    let validPass = localStorage.getItem(BACKUP_KEY) || INITIAL_DEFAULT_PASS;
-
-    try {
-      // 3 秒內向 Firebase 取得最新主密碼
-      const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 3000));
-      const snap = await Promise.race([getDoc(passDocRef), timeoutPromise]);
-
-      if (snap.exists() && snap.data().passcode) {
-        validPass = String(snap.data().passcode);
-        // 只要成功連上雲端，自動把最新主密碼同步更新到本機備援庫
-        localStorage.setItem(BACKUP_KEY, validPass);
-      } else {
-        await setDoc(passDocRef, { passcode: validPass });
-        localStorage.setItem(BACKUP_KEY, validPass);
-      }
-    } catch (e) {
-      // 斷網或訊號極差時，自動沿用 validPass（即上次連網同步的最新主密碼）
-    }
-
-    // 每次打開網頁都必須手動輸入並核對成功才會放行
-    if (inputPass === validPass) {
-      const overlay = document.getElementById("fb-lock-overlay");
-      if (overlay) overlay.style.setProperty("display", "none", "important");
-    } else {
-      errEl.textContent = "通行碼錯誤，請重新確認";
-      errEl.style.display = "block";
-    }
-  };
 </script>
 
 </body>
