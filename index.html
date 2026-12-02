@@ -72,7 +72,7 @@
                             <span class="text-[10px] text-[#7A6855]">可自行輸入估算數字，或點選下方參考量級</span>
                         </div>
                         <div class="flex items-center gap-1.5">
-                            <input type="number" id="roughTotalInput" value="8000" min="0" step="100" class="w-28 bg-white border border-[#C8B8A3] rounded-lg px-3 py-1.5 text-right text-[#3D2B1F] font-black text-sm outline-none focus:border-[#8C6D53] shadow-sm">
+                            <input type="text" inputmode="numeric" id="roughTotalInput" value="8,000" class="money-input w-32 bg-white border border-[#C8B8A3] rounded-lg px-3 py-1.5 text-right text-[#3D2B1F] font-black text-sm outline-none focus:border-[#8C6D53] shadow-sm">
                             <span class="text-[#5C4938] font-bold">萬元</span>
                         </div>
                     </div>
@@ -139,42 +139,42 @@
                         <div class="bg-white p-2.5 rounded-lg border border-[#E2D8CA] shadow-sm">
                             <label class="block text-[11px] font-bold text-[#3D2B1F]">【附表一、二】土地與房屋</label>
                             <span class="block text-[10px] text-[#8C7A6B] mb-1">填土地公告現值＋房屋評定現值（非市價）</span>
-                            <input type="number" id="fRealEstate" value="4500" min="0" step="100" class="w-full bg-[#FAF7F2] border border-[#D4C7B4] rounded px-2 py-1 text-[#3D2B1F] font-bold">
+                            <input type="text" inputmode="numeric" id="fRealEstate" value="4,500" class="money-input w-full bg-[#FAF7F2] border border-[#D4C7B4] rounded px-2 py-1 text-right text-[#3D2B1F] font-bold">
                         </div>
 
                         <!-- 附表三（流動現金） -->
                         <div class="bg-white p-2.5 rounded-lg border border-[#B08968] shadow-sm">
                             <label class="block text-[11px] font-bold text-[#8C6D53]">【附表三】銀行存款與現金（流動）</label>
                             <span class="block text-[10px] text-[#8C7A6B] mb-1">死亡日活存、定存、外幣存款餘額（可為 0）</span>
-                            <input type="number" id="fCash" value="700" min="0" step="50" class="w-full bg-[#FAF7F2] border border-[#B08968] rounded px-2 py-1 text-[#6F4E37] font-bold">
+                            <input type="text" inputmode="numeric" id="fCash" value="700" class="money-input w-full bg-[#FAF7F2] border border-[#B08968] rounded px-2 py-1 text-right text-[#6F4E37] font-bold">
                         </div>
 
                         <!-- 附表三（非流動動產） -->
                         <div class="bg-white p-2.5 rounded-lg border border-[#E2D8CA] shadow-sm">
                             <label class="block text-[11px] font-bold text-[#3D2B1F]">【附表三】黃金、珠寶、汽機車與債權</label>
                             <span class="block text-[10px] text-[#8C7A6B] mb-1">死亡日牌價、鑑價現值或應收債權</span>
-                            <input type="number" id="fOtherMovable" value="200" min="0" step="50" class="w-full bg-[#FAF7F2] border border-[#D4C7B4] rounded px-2 py-1 text-[#3D2B1F] font-bold">
+                            <input type="text" inputmode="numeric" id="fOtherMovable" value="200" class="money-input w-full bg-[#FAF7F2] border border-[#D4C7B4] rounded px-2 py-1 text-right text-[#3D2B1F] font-bold">
                         </div>
 
                         <!-- 附表四（上市櫃有價證券） -->
                         <div class="bg-white p-2.5 rounded-lg border border-[#E2D8CA] shadow-sm">
                             <label class="block text-[11px] font-bold text-[#3D2B1F]">【附表四】上市櫃股票、ETF 與基金</label>
                             <span class="block text-[10px] text-[#8C7A6B] mb-1">死亡日收盤價或基金淨值計算</span>
-                            <input type="number" id="fPublicStock" value="1200" min="0" step="50" class="w-full bg-[#FAF7F2] border border-[#D4C7B4] rounded px-2 py-1 text-[#3D2B1F] font-bold">
+                            <input type="text" inputmode="numeric" id="fPublicStock" value="1,200" class="money-input w-full bg-[#FAF7F2] border border-[#D4C7B4] rounded px-2 py-1 text-right text-[#3D2B1F] font-bold">
                         </div>
 
                         <!-- 附表四（未上市櫃 & 保單價值） -->
                         <div class="bg-white p-2.5 rounded-lg border border-[#E2D8CA] shadow-sm">
                             <label class="block text-[11px] font-bold text-[#3D2B1F]">【附表四】未上市櫃股票 / 他人保單價值</label>
                             <span class="block text-[10px] text-[#8C7A6B] mb-1">公司資產淨值；被繼承人為要保人之保價金</span>
-                            <input type="number" id="fPrivateStock" value="800" min="0" step="50" class="w-full bg-[#FAF7F2] border border-[#D4C7B4] rounded px-2 py-1 text-[#3D2B1F] font-bold">
+                            <input type="text" inputmode="numeric" id="fPrivateStock" value="800" class="money-input w-full bg-[#FAF7F2] border border-[#D4C7B4] rounded px-2 py-1 text-right text-[#3D2B1F] font-bold">
                         </div>
 
                         <!-- 附表五（有限公司出資額與權利） -->
                         <div class="bg-white p-2.5 rounded-lg border border-[#E2D8CA] shadow-sm">
                             <label class="block text-[11px] font-bold text-[#3D2B1F]">【附表五】有限公司出資額 / 權利</label>
                             <span class="block text-[10px] text-[#8C7A6B] mb-1">有限公司資本額（依淨值）、專利商標權</span>
-                            <input type="number" id="fRights" value="400" min="0" step="50" class="w-full bg-[#FAF7F2] border border-[#D4C7B4] rounded px-2 py-1 text-[#3D2B1F] font-bold">
+                            <input type="text" inputmode="numeric" id="fRights" value="400" class="money-input w-full bg-[#FAF7F2] border border-[#D4C7B4] rounded px-2 py-1 text-right text-[#3D2B1F] font-bold">
                         </div>
 
                         <!-- 附表六（死亡前二年內贈與） -->
@@ -184,7 +184,7 @@
                                 <span class="block text-[10px] text-[#9C7A54]">贈與配偶、子女、孫輩、父母、兄弟姊妹等，強制併入遺產（按死亡時價值）</span>
                             </div>
                             <div class="flex items-center gap-1 shrink-0">
-                                <input type="number" id="fGift2Yr" value="200" min="0" step="50" class="w-24 bg-white border border-[#D4B483] rounded px-2 py-1 text-right text-[#8B5A2B] font-bold">
+                                <input type="text" inputmode="numeric" id="fGift2Yr" value="200" class="money-input w-28 bg-white border border-[#D4B483] rounded px-2 py-1 text-right text-[#8B5A2B] font-bold">
                                 <span class="text-[#6F5E53]">萬元</span>
                             </div>
                         </div>
@@ -199,7 +199,7 @@
                             <span class="block text-[10px] text-[#588157]">依《遺贈稅法》第16條第9款不計入遺產課稅，且可作為完稅現金來源</span>
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
-                            <input type="number" id="fExemptIns" value="0" min="0" step="100" class="w-24 bg-white border border-[#A3B18A] rounded px-2 py-1 text-right text-[#3A5A40] font-bold">
+                            <input type="text" inputmode="numeric" id="fExemptIns" value="0" class="money-input w-28 bg-white border border-[#A3B18A] rounded px-2 py-1 text-right text-[#3A5A40] font-bold">
                             <span class="text-[#588157]">萬元</span>
                         </div>
                     </div>
@@ -297,7 +297,7 @@
                                 <span class="text-[10px] text-[#8C7A6B]">房貸餘額、未繳綜所稅等</span>
                             </div>
                             <div class="flex items-center gap-1">
-                                <input type="number" id="dDebt" value="0" min="0" step="50" class="w-16 bg-[#FAF7F2] border border-[#D4C7B4] rounded text-right px-1.5 text-[#3D2B1F] font-bold py-0.5">
+                                <input type="text" inputmode="numeric" id="dDebt" value="0" class="money-input w-20 bg-[#FAF7F2] border border-[#D4C7B4] rounded text-right px-1.5 text-[#3D2B1F] font-bold py-0.5">
                                 <span class="text-[#6F5E53]">萬</span>
                             </div>
                         </div>
@@ -309,7 +309,7 @@
                                 <span class="text-[10px] text-[#8C7A6B]">須具農用證明且列管5年</span>
                             </div>
                             <div class="flex items-center gap-1">
-                                <input type="number" id="dFarmLand" value="0" min="0" step="100" class="w-16 bg-[#FAF7F2] border border-[#D4C7B4] rounded text-right px-1.5 text-[#3D2B1F] font-bold py-0.5">
+                                <input type="text" inputmode="numeric" id="dFarmLand" value="0" class="money-input w-20 bg-[#FAF7F2] border border-[#D4C7B4] rounded text-right px-1.5 text-[#3D2B1F] font-bold py-0.5">
                                 <span class="text-[#6F5E53]">萬</span>
                             </div>
                         </div>
@@ -326,7 +326,7 @@
                             <div id="boxClaimInput" class="hidden pl-5 pt-1 flex items-center justify-between text-[#6F4E37]">
                                 <span class="text-[10px]">婚後有償取得財產差額之半數扣除額：</span>
                                 <div class="flex items-center gap-1">
-                                    <input type="number" id="dClaimAmount" value="1500" min="0" step="100" class="w-24 bg-white border border-[#D4B483] rounded px-2 py-0.5 text-right font-bold text-[#3D2B1F]">
+                                    <input type="text" inputmode="numeric" id="dClaimAmount" value="1,500" class="money-input w-28 bg-white border border-[#D4B483] rounded px-2 py-0.5 text-right font-bold text-[#3D2B1F]">
                                     <span>萬元</span>
                                 </div>
                             </div>
@@ -366,7 +366,7 @@
                 </p>
             </div>
 
-            <!-- 籌稅方式客觀比較卡片（無推銷字眼與倍率計算） -->
+            <!-- 籌稅方式客觀比較卡片 -->
             <div class="bg-white rounded-xl p-2.5 border border-[#E2D8CA] shadow-sm space-y-1.5 text-[11px]">
                 <div class="text-[10px] font-bold text-[#7A6855] flex justify-between">
                     <span>實務完稅路徑比較</span>
@@ -412,8 +412,22 @@ let currentMode = 'rough';
 let chartInstance = null;
 let minorChildrenAges = [];
 
+// 讀取帶有逗號的輸入框，轉為純數字供計算使用
+function getNumVal(id) {
+    const el = document.getElementById(id);
+    if (!el) return 0;
+    const raw = String(el.value).replace(/,/g, '').trim();
+    return Math.max(0, parseFloat(raw) || 0);
+}
+
+// 將純數字格式化為千分位字串
+function formatComma(num) {
+    if (num === '' || num === null || isNaN(num)) return '';
+    return Number(num).toLocaleString('en-US');
+}
+
 function setRoughTotal(amount) {
-    document.getElementById('roughTotalInput').value = amount;
+    document.getElementById('roughTotalInput').value = formatComma(amount);
     calculateAll();
 }
 
@@ -491,7 +505,7 @@ function calculateAll() {
     let totalDeductions = 1333 + 138;
 
     if (currentMode === 'rough') {
-        grossEstate = Math.max(0, parseFloat(document.getElementById('roughTotalInput').value) || 0);
+        grossEstate = getNumVal('roughTotalInput');
         const illiquidPct = parseFloat(document.getElementById('rngRoughIlliquid').value);
         const liquidPct = 100 - illiquidPct;
         
@@ -504,27 +518,27 @@ function calculateAll() {
         totalDeductions += (parseInt(document.getElementById('roughChild').value) || 0) * 56;
 
     } else {
-        const re = parseFloat(document.getElementById('fRealEstate').value) || 0;
-        const cash = parseFloat(document.getElementById('fCash').value) || 0;
-        const movable = parseFloat(document.getElementById('fOtherMovable').value) || 0;
-        const pubStock = parseFloat(document.getElementById('fPublicStock').value) || 0;
-        const privStock = parseFloat(document.getElementById('fPrivateStock').value) || 0;
-        const rights = parseFloat(document.getElementById('fRights').value) || 0;
-        const gift2Yr = parseFloat(document.getElementById('fGift2Yr').value) || 0;
+        const re = getNumVal('fRealEstate');
+        const cash = getNumVal('fCash');
+        const movable = getNumVal('fOtherMovable');
+        const pubStock = getNumVal('fPublicStock');
+        const privStock = getNumVal('fPrivateStock');
+        const rights = getNumVal('fRights');
+        const gift2Yr = getNumVal('fGift2Yr');
 
         grossEstate = re + cash + movable + pubStock + privStock + rights + gift2Yr;
         liquidCash = cash;
         document.getElementById('txtDetailTotalGross').textContent = `總額：${grossEstate.toLocaleString()} 萬`;
 
-        exemptIns = parseFloat(document.getElementById('fExemptIns').value) || 0;
+        exemptIns = getNumVal('fExemptIns');
 
         if (document.getElementById('dSpouse').checked) totalDeductions += 553;
         totalDeductions += (parseInt(document.getElementById('dAdultChild').value) || 0) * 56;
         totalDeductions += (parseInt(document.getElementById('dParents').value) || 0) * 138;
         totalDeductions += (parseInt(document.getElementById('dDisability').value) || 0) * 693;
         totalDeductions += (parseInt(document.getElementById('dDependents').value) || 0) * 56;
-        totalDeductions += parseFloat(document.getElementById('dDebt').value) || 0;
-        totalDeductions += parseFloat(document.getElementById('dFarmLand').value) || 0;
+        totalDeductions += getNumVal('dDebt');
+        totalDeductions += getNumVal('dFarmLand');
 
         minorChildrenAges.forEach(age => {
             const yearsTo18 = Math.max(0, 18 - age);
@@ -532,7 +546,7 @@ function calculateAll() {
         });
 
         if (document.getElementById('dUseClaim').checked) {
-            totalDeductions += parseFloat(document.getElementById('dClaimAmount').value) || 0;
+            totalDeductions += getNumVal('dClaimAmount');
         }
 
         document.getElementById('txtDetailTotalDeduct').textContent = `總免扣額：${totalDeductions.toLocaleString()} 萬`;
@@ -634,7 +648,23 @@ function renderChart(illiquid, cash, exemptIns, gap) {
     });
 }
 
+// 即時監聽輸入並自動格式化千分位逗號（保留游標位置）
 document.addEventListener('input', (e) => {
+    if (e.target.classList.contains('money-input')) {
+        const el = e.target;
+        const cursorFromRight = el.value.length - el.selectionStart;
+        const rawDigits = el.value.replace(/[^\d]/g, '');
+        
+        if (rawDigits === '') {
+            el.value = '';
+        } else {
+            const formatted = Number(rawDigits).toLocaleString('en-US');
+            el.value = formatted;
+            const newPos = Math.max(0, formatted.length - cursorFromRight);
+            el.setSelectionRange(newPos, newPos);
+        }
+    }
+
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') {
         calculateAll();
     }
