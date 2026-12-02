@@ -13,22 +13,20 @@
             padding: 0;
             overflow: hidden;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", sans-serif;
-            background-color: #F4EFE6; /* 燕麥奶茶底色 */
-            color: #3D2B1F; /* 深焙咖啡主文字 */
+            background-color: #F4EFE6;
+            color: #3D2B1F;
         }
         .mode-btn.active {
-            background-color: #8C6D53; /* 濃拿鐵主色 */
+            background-color: #8C6D53;
             color: #FFFFFF;
             font-weight: 700;
             box-shadow: 0 2px 6px rgba(140, 109, 83, 0.25);
         }
-        /* 奶茶風細緻捲軸 */
         .custom-scroll::-webkit-scrollbar { width: 5px; }
         .custom-scroll::-webkit-scrollbar-track { background: #F8F5F0; }
         .custom-scroll::-webkit-scrollbar-thumb { background: #D5C7B6; border-radius: 4px; }
         .custom-scroll::-webkit-scrollbar-thumb:hover { background: #B08968; }
         
-        /* 奶茶色滑桿樣式 */
         input[type="range"] {
             accent-color: #8C6D53;
         }
@@ -38,7 +36,7 @@
 
 <div class="w-full max-w-6xl h-[94vh] max-h-[820px] bg-[#FDFBF7] border border-[#E2D8CA] rounded-2xl shadow-xl overflow-hidden flex flex-col">
     
-    <!-- 頂部 Header：溫潤奶茶質感 -->
+    <!-- 頂部 Header -->
     <div class="px-5 py-3 bg-[#EFE8DC] border-b border-[#DFD4C4] flex flex-wrap justify-between items-center gap-2 shrink-0">
         <div class="flex items-center gap-2.5">
             <span class="w-2.5 h-2.5 rounded-full bg-[#8C6D53]"></span>
@@ -337,18 +335,6 @@
                 </div>
             </div>
 
-            <!-- 通用預留稅源年齡槓桿設定 -->
-            <div class="bg-[#EFE8DC] border border-[#DCD0C0] p-2.5 rounded-xl flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                <div class="flex items-center gap-1.5">
-                    <span class="text-[#6F4E37] font-bold">🛡️ 預留稅源規劃年齡：</span>
-                    <input type="number" id="insAge" value="55" min="30" max="80" class="w-12 bg-white border border-[#C8B8A3] rounded text-center text-[#3D2B1F] font-bold py-0.5">
-                    <span class="text-[#5C4938]">歲</span>
-                </div>
-                <div class="text-[#5C4938]">
-                    對應終身壽險參考槓桿：<span id="txtLeverage" class="font-bold text-[#8C6D53]">約 1.7 倍</span>
-                </div>
-            </div>
-
         </div>
 
         <!-- 右側：診斷看板、對比表與固定圖表 (5欄) -->
@@ -380,33 +366,33 @@
                 </p>
             </div>
 
-            <!-- 籌稅方式對比卡片 -->
+            <!-- 籌稅方式客觀比較卡片（無推銷字眼與倍率計算） -->
             <div class="bg-white rounded-xl p-2.5 border border-[#E2D8CA] shadow-sm space-y-1.5 text-[11px]">
                 <div class="text-[10px] font-bold text-[#7A6855] flex justify-between">
-                    <span>繳稅資金來源比較</span>
-                    <span class="text-[#8C6D53]">如何化解現金缺口？</span>
+                    <span>實務完稅路徑比較</span>
+                    <span class="text-[#8C6D53]">流動性與處分差異</span>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div class="bg-[#FDF4F2] border border-[#EBCBC4] p-2 rounded-lg">
-                        <div class="font-bold text-[#A63A2B]">未規劃 (自籌/變賣)</div>
+                        <div class="font-bold text-[#A63A2B]">未預留稅源 (變賣/抵繳)</div>
                         <div class="text-[10px] text-[#6F5E53] mt-1 space-y-0.5">
-                            <div>• 需自籌：<span id="planANeed" class="font-bold text-[#B84A39]">0 萬</span></div>
-                            <div>• 實物抵繳折損 4～6 成</div>
+                            <div>• 需自籌現金：<span id="planANeed" class="font-bold text-[#B84A39]">0 萬</span></div>
+                            <div>• 實物抵繳按現值估價折損大</div>
                         </div>
                     </div>
                     <div class="bg-[#F2F6F1] border border-[#CBDAC7] p-2 rounded-lg">
-                        <div class="font-bold text-[#3A5A40]">人壽保險預留稅源</div>
+                        <div class="font-bold text-[#3A5A40]">預留專款 (指定受益人保單)</div>
                         <div class="text-[10px] text-[#4A5D4E] mt-1 space-y-0.5">
-                            <div>• 預估成本：<span id="planBCost" class="font-bold text-[#3A5A40]">約 0 萬</span></div>
-                            <div>• 免凍結直撥受益人</div>
+                            <div>• 獨立於遺產凍結程序之外</div>
+                            <div>• 專款專用於支應完稅資金</div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- 圖表區：絕對鎖定高度 135px -->
+            <!-- 圖表區：絕對鎖定高度 145px -->
             <div class="bg-white p-2 rounded-xl border border-[#E2D8CA] shadow-sm flex flex-col items-center">
-                <div style="position: relative; height: 135px; width: 100%; max-width: 260px; overflow: hidden;">
+                <div style="position: relative; height: 145px; width: 100%; max-width: 260px; overflow: hidden;">
                     <canvas id="balanceChart"></canvas>
                 </div>
             </div>
@@ -498,17 +484,6 @@ function renderMinorChildren() {
     }).join('');
 }
 
-function getInsuranceLeverage(age) {
-    if (age <= 40) return 2.8;
-    if (age <= 45) return 2.4;
-    if (age <= 50) return 2.0;
-    if (age <= 55) return 1.7;
-    if (age <= 60) return 1.45;
-    if (age <= 65) return 1.25;
-    if (age <= 70) return 1.12;
-    return 1.05;
-}
-
 function calculateAll() {
     let grossEstate = 0;
     let liquidCash = 0;
@@ -583,10 +558,6 @@ function calculateAll() {
     const totalAvailableForTax = liquidCash + exemptIns;
     const gap = tax > totalAvailableForTax ? tax - totalAvailableForTax : 0;
 
-    const age = parseInt(document.getElementById('insAge').value) || 55;
-    const leverage = getInsuranceLeverage(age);
-    document.getElementById('txtLeverage').textContent = `約 ${leverage.toFixed(1)} 倍`;
-
     document.getElementById('valTax').textContent = tax.toLocaleString() + " 萬";
     document.getElementById('valRate').textContent = `課稅淨額: ${Math.round(netEstate).toLocaleString()} 萬 (${rateStr})`;
     document.getElementById('valCash').textContent = totalAvailableForTax.toLocaleString() + " 萬";
@@ -606,8 +577,6 @@ function calculateAll() {
         valGap.textContent = "- " + gap.toLocaleString() + " 萬元";
 
         document.getElementById('planANeed').textContent = `${gap.toLocaleString()} 萬`;
-        const insCost = Math.round(gap / leverage);
-        document.getElementById('planBCost').textContent = `約 ${insCost.toLocaleString()} 萬`;
     } else {
         boxGap.className = "p-3 rounded-xl border bg-[#F2F6F1] border-[#B7CEB2] text-[#28422D] text-xs shadow-sm";
         badgeGap.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#588157] text-white";
@@ -616,7 +585,6 @@ function calculateAll() {
         valGap.textContent = "繳稅資金充足";
 
         document.getElementById('planANeed').textContent = "0 萬";
-        document.getElementById('planBCost').textContent = "0 萬 (已足額)";
     }
 
     renderChart(Math.max(0, grossEstate - liquidCash), liquidCash, exemptIns, gap);
@@ -628,13 +596,12 @@ function renderChart(illiquid, cash, exemptIns, gap) {
 
     const labels = ['非流動遺產', '帳上存款', '免稅保單給付'];
     const data = [illiquid, cash, exemptIns];
-    // 奶茶質感色系：可可棕、焦糖拿鐵、鼠尾草綠
     const colors = ['#A68A64', '#D4A373', '#588157'];
 
     if (gap > 0) {
         labels.push('自籌稅源缺口');
         data.push(gap);
-        colors.push('#B84A39'); // 溫潤磚紅
+        colors.push('#B84A39');
     }
 
     chartInstance = new Chart(ctx, {
